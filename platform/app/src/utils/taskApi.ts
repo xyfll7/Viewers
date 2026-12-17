@@ -5,10 +5,19 @@
  * endpoints can be added here instead of being hard-coded across the app.
  */
 
-const TASK_API_BASE_URL = 'http://192.168.50.211:8080/v2';
+/**
+ * 按当前页面访问的域名和端口（协议）拼接 `/v2` 接口地址，
+ * 线上同一份构建会部署到多个域名，不能写死后端地址。
+ */
+function getTaskApiBaseUrl(): string {
+  if (typeof window === 'undefined' || !window.location) {
+    return '/v2';
+  }
+  return `${window.location.origin}/v2`;
+}
 
 function buildUrl(path: string, params?: Record<string, string | undefined>): string {
-  const url = new URL(`${TASK_API_BASE_URL}${path}`);
+  const url = new URL(`${getTaskApiBaseUrl()}${path}`);
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
@@ -110,7 +119,7 @@ export async function batchCheckService(
 ): Promise<BatchCheckServiceResponse> {
   const body = JSON.stringify(params);
 
-  const response = await fetch(`${TASK_API_BASE_URL}/tasks/batch-check-service`, {
+  const response = await fetch(`${getTaskApiBaseUrl()}/tasks/batch-check-service`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
@@ -124,7 +133,9 @@ export async function batchCheckService(
 }
 
 export const taskApi = {
-  baseUrl: TASK_API_BASE_URL,
+  get baseUrl() {
+    return getTaskApiBaseUrl();
+  },
   markConf,
   batchCheckService,
 };
