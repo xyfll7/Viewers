@@ -6,14 +6,16 @@
  */
 
 /**
- * 按当前页面访问的域名和端口（协议）拼接 `/v2` 接口地址，
+ * 按当前页面访问的域名（协议）拼接 `/v2` 接口地址，
  * 线上同一份构建会部署到多个域名，不能写死后端地址。
+ * 后端只挂在默认端口（443/80）上，页面带 :8082 等端口访问时接口须去掉端口。
  */
 function getTaskApiBaseUrl(): string {
   if (typeof window === 'undefined' || !window.location) {
     return '/v2';
   }
-  return `${window.location.origin}/v2`;
+  const { protocol, hostname } = window.location;
+  return `${protocol}//${hostname}/v2`;
 }
 
 function buildUrl(path: string, params?: Record<string, string | undefined>): string {
