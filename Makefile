@@ -1,12 +1,17 @@
 ROOT_DIR := $(shell pwd)
 LAN_IP := $(shell ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null)
 
-.PHONY: build ohif-local
+.PHONY: build ohif-local ohif-remote
 
 ## 启动 OHIF 参考查看器 (本机 http://localhost:3001，局域网 http://<IP>:3001)，数据源为本地 Orthanc
 ohif-local:
 	@echo "OHIF 局域网访问地址： http://$(LAN_IP):3001/"
 	@"$(ROOT_DIR)/dev-local.sh"
+
+## 启动 OHIF 参考查看器 (地址同上)，数据源为远端后端 PACS (https://bz.biaozhu.com)
+ohif-remote:
+	@echo "OHIF 局域网访问地址： http://$(LAN_IP):3001/ （数据源：bz.biaozhu.com）"
+	@"$(ROOT_DIR)/dev-remote.sh"
 
 ## 构建 taoding 前端（执行 platform/app 的 build:taoding），压缩 dist 并打开 Finder
 build:
