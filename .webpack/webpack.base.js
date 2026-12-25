@@ -192,6 +192,14 @@ module.exports = (env, argv, { SRC_DIR, ENTRY }) => {
         },
       ], //.concat(vtkRules),
     },
+    node: {
+      // Do not let webpack assume Node's __filename/__dirname exist in the
+      // browser. Otherwise it rewrites `typeof __filename` guards (used by
+      // onnxruntime-web) to `true`, and the minified code then throws
+      // "ReferenceError: __filename is not defined" at runtime.
+      __filename: false,
+      __dirname: false,
+    },
     resolve: {
       mainFields: ['module', 'browser', 'main'],
       alias: {
@@ -201,6 +209,7 @@ module.exports = (env, argv, { SRC_DIR, ENTRY }) => {
         '@hooks': path.resolve(__dirname, '../platform/app/src/hooks'),
         '@routes': path.resolve(__dirname, '../platform/app/src/routes'),
         '@state': path.resolve(__dirname, '../platform/app/src/state'),
+        '@utils': path.resolve(__dirname, '../platform/app/src/utils'),
       },
       // Which directories to search when resolving modules
       modules: [

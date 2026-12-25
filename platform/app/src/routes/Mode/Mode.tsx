@@ -4,12 +4,13 @@ import PropTypes from 'prop-types';
 import { utils } from '@ohif/core';
 import { ImageViewerProvider, DragAndDropProvider } from '@ohif/ui-next';
 import { useSearchParams } from '../../hooks';
-import { useAppConfig } from '@state';
+import { useAppConfig, useProjectConfig } from '@state';
 import ViewportGrid from '@components/ViewportGrid';
 import Compose from './Compose';
 import loadModules from '../../pluginImports';
 import { defaultRouteInit } from './defaultRouteInit';
 import { updateAuthServiceAndCleanUrl } from './updateAuthServiceAndCleanUrl';
+import { markConf } from '@utils/taskApi';
 
 const { getSplitParam } = utils;
 
@@ -22,6 +23,7 @@ export default function ModeRoute({
   hotkeysManager,
 }: withAppTypes) {
   const [appConfig] = useAppConfig();
+  const [, setProjectConfig] = useProjectConfig();
 
   // Parse route params/querystring
   const location = useLocation();
@@ -68,11 +70,36 @@ export default function ModeRoute({
 
   const runTimeHangingProtocolId = lowerCaseSearchParams.get('hangingprotocolid');
   const runTimeStageId = lowerCaseSearchParams.get('stageid');
-  const token = lowerCaseSearchParams.get('token');
+  const token = lowerCaseSearchParams.get('token') || localStorage.getItem('authToken');
 
   if (token) {
     updateAuthServiceAndCleanUrl(token, location, userAuthenticationService);
   }
+
+  // Call mark-conf API on page load
+  useEffect(() => {
+    const taskId = lowerCaseSearchParams.get('id');
+    const taskStatus = lowerCaseSearchParams.get('status');
+    const taskWorkType = lowerCaseSearchParams.get('work_type');
+    const taskAccess = lowerCaseSearchParams.get('access');
+
+    if (taskId && taskStatus) {
+      markConf({
+        taskId,
+        taskStatus,
+        taskWorkType,
+        taskAccess,
+      })
+        .then(data => {
+          if (data?.data) {
+            setProjectConfig(data.data);
+          }
+        })
+        .catch(err => {
+          console.warn('mark-conf API call failed:', err);
+        });
+    }
+  }, []);
 
   // An undefined dataSourceName implies that the active data source that is already set in the ExtensionManager should be used.
   if (dataSourceName !== undefined) {

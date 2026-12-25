@@ -3,6 +3,7 @@ import { setAnnotationLabel } from '@cornerstonejs/tools/utilities';
 import { annotation } from '@cornerstonejs/tools';
 import { LabellingFlow } from '@ohif/ui-next';
 import { InputDialog } from '@ohif/ui-next';
+import { useProjectConfig } from '@state';
 
 interface InputDialogDefaultProps {
   hide: () => void;
@@ -19,13 +20,22 @@ function InputDialogDefault({
   defaultValue = '',
   submitOnEnter,
 }: InputDialogDefaultProps) {
+  const [projectConfig] = useProjectConfig();
+  const measurementOptions = (projectConfig?.dicom_config?.measurement_labels ?? []).map(label => ({
+    value: label.text,
+    label: label.text,
+  }));
+
   return (
     <InputDialog
       submitOnEnter={submitOnEnter}
       defaultValue={defaultValue}
     >
       <InputDialog.Field>
-        <InputDialog.Input placeholder={placeholder} />
+        <InputDialog.Combobox
+          data={measurementOptions}
+          placeholder={placeholder}
+        />
       </InputDialog.Field>
       <InputDialog.Actions>
         <InputDialog.ActionsSecondary onClick={hide}>Cancel</InputDialog.ActionsSecondary>
